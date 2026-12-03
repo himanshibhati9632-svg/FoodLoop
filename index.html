@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>FoodLoop</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f7f2;
+  margin: 0;
+  color: #234b35;
+}
+header {
+  background: #176b50;
+  color: white;
+  text-align: center;
+  padding: 30px;
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+.card {
+  background: white;
+  padding: 22px;
+  margin: 18px 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px #0001;
+}
+input, select {
+  width: 95%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+button {
+  background: #176b50;
+  color: white;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover { background: #104b38; }
+.status { font-weight: bold; color: #176b50; }
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>♻️ FOODLOOP</h1>
+<h3>One Campus. Shared Resources. Less Waste.</h3>
+<p>Connecting surplus food with people in need.</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>About FoodLoop</h2>
+<p>FoodLoop connects food donors with NGOs and food rescue organisations.
+Donors can share surplus food details, and rescue partners can claim
+and collect suitable food.</p>
+</div>
+
+<div class="card">
+<h2>Share Surplus Food</h2>
+
+<form id="foodForm">
+<label>Food Name</label><br>
+<input id="food" required placeholder="Example: Vegetable Rice"><br>
+
+<label>Food Category</label><br>
+<select id="category" required>
+<option value="">Select category</option>
+<option>Cooked Food</option>
+<option>Fruits and Vegetables</option>
+<option>Bakery</option>
+<option>Packaged Food</option>
+</select><br>
+
+<label>Quantity</label><br>
+<input id="quantity" required placeholder="Example: 15 meal boxes"><br>
+
+<label>Pickup Location</label><br>
+<input id="location" required placeholder="Enter location"><br>
+
+<label>Collection Deadline</label><br>
+<input id="deadline" type="datetime-local" required><br><br>
+
+<button type="submit">Publish Food Listing</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Available Food Listings</h2>
+<div id="listings"></div>
+</div>
+
+</div>
+
+<script>
+let foods = JSON.parse(localStorage.getItem("foodloop") || "[]");
+
+function displayFoods() {
+  let area = document.getElementById("listings");
+  area.innerHTML = "";
+
+  if (foods.length === 0) {
+    area.innerHTML = "<p>No food listings yet.</p>";
+  }
+
+  foods.forEach((item, index) => {
+    area.innerHTML += `
+      <div class="card">
+        <h3>${item.food}</h3>
+        <p>Category: ${item.category}</p>
+        <p>Quantity: ${item.quantity}</p>
+        <p>Location: ${item.location}</p>
+        <p>Deadline: ${item.deadline}</p>
+        <p class="status">Status: ${item.status}</p>
+        ${item.status === "Available" ?
+          <button onclick="claimFood(${index})">Claim Food</button> : ""}
+        ${item.status === "Claimed" ?
+          <button onclick="collectFood(${index})">Mark Collected</button> : ""}
+      </div>`;
+  });
+}
+
+document.getElementById("foodForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  let deadline = new Date(document.getElementById("deadline").value);
+
+  if (deadline <= new Date()) {
+    alert("Please select a future deadline.");
+    return;
+  }
+
+  foods.push({
+    food: document.getElementById("food").value,
+    category: document.getElementById("category").value,
+    quantity: document.getElementById("quantity").value,
+    location: document.getElementById("location").value,
+    deadline: document.getElementById("deadline").value,
+    status: "Available"
+  });
+
+  localStorage.setItem("foodloop", JSON.stringify(foods));
+  this.reset();
+  displayFoods();
+});
+
+function claimFood(index) {
+  foods[index].status = "Claimed";
+  localStorage.setItem("foodloop", JSON.stringify(foods));
+  displayFoods();
+}
+
+function collectFood(index) {
+  foods[index].status = "Collected";
+  localStorage.setItem("foodloop", JSON.stringify(foods));
+  displayFoods();
+}
+
+displayFoods();
+</script>
+
+</body>
+</html>
